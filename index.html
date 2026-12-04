@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="data:," />
-  <title>Cây Thông cho người Overthinking — Gửi gắm lời happy hoặc ko happy </title>
+  <title>Cây Thông cho người Overthinking — Gửi gắm lời happy hoặc ko happy</title>
 
   <!-- Tải Tailwind CSS qua CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -38,7 +38,6 @@
   </script>
 
   <style>
-    /* Thiết lập nền đêm đông sâu thẳm và chống tràn ngang */
     html,
     body {
       margin: 0;
@@ -51,7 +50,6 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Hiệu ứng ánh đèn bokeh mềm mại trên nền trời đêm */
     .ambient-glow {
       position: fixed;
       inset: 0;
@@ -63,7 +61,6 @@
         radial-gradient(circle at 50% 62%, rgba(255, 214, 128, 0.09) 0%, transparent 45%);
     }
 
-    /* Canvas tuyết rơi phủ toàn màn hình không chặn thao tác */
     #snow-canvas {
       position: fixed;
       inset: 0;
@@ -78,7 +75,6 @@
       opacity: 0;
     }
 
-    /* Khung chứa cây thông và các patch treo */
     .tree-stage {
       position: relative;
       width: 100%;
@@ -88,7 +84,6 @@
       user-select: none;
     }
 
-    /* Hiệu ứng lấp lánh ngôi sao đỉnh cây */
     @keyframes starPulse {
       0%, 100% {
         transform: scale(1) rotate(0deg);
@@ -105,7 +100,6 @@
       animation: starPulse 3.4s ease-in-out infinite;
     }
 
-    /* Nhịp nháy nhẹ nhàng của các bóng đèn trên cây thông */
     @keyframes bulbTwinkle {
       0%, 100% {
         opacity: 1;
@@ -129,7 +123,6 @@
       transform: scale(0.85);
     }
 
-    /* Hiệu ứng xuất hiện khi treo patch mới lên cây */
     @keyframes patchPopIn {
       0% {
         opacity: 0;
@@ -145,7 +138,6 @@
       }
     }
 
-    /* Patch treo thu nhỏ trên cây thông */
     .tree-patch {
       position: absolute;
       transform: translate(-50%, -50%) rotate(var(--patch-rot, 0deg));
@@ -168,7 +160,6 @@
       opacity: 0.28;
     }
 
-    /* Dây treo nhỏ phía trên patch */
     .tree-patch::before {
       content: '';
       position: absolute;
@@ -182,7 +173,6 @@
       pointer-events: none;
     }
 
-    /* Nút móc treo vàng ánh kim */
     .tree-patch::after {
       content: '';
       position: absolute;
@@ -197,7 +187,6 @@
       pointer-events: none;
     }
 
-    /* Các kiểu dáng màu sắc cho Patch */
     .patch-theme-crimson {
       background: linear-gradient(145deg, #b81d28 0%, #7d1119 100%);
       color: #fff6e5;
@@ -226,7 +215,6 @@
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.9);
     }
 
-    /* Kính mờ ấm áp cho bảng điều khiển */
     .glass-card {
       background: rgba(11, 27, 45, 0.74);
       backdrop-filter: blur(14px);
@@ -235,7 +223,6 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.42);
     }
 
-    /* Thanh cuộn tinh tế */
     .custom-scroll::-webkit-scrollbar {
       width: 6px;
     }
@@ -253,26 +240,126 @@
   </style>
 </head>
 <body class="min-h-screen relative selection:bg-amber-400/30 selection:text-amber-100">
-  <!-- Ánh sáng bokeh nền đêm đông -->
   <div class="ambient-glow" aria-hidden="true"></div>
-
-  <!-- Canvas tuyết rơi nhẹ nhàng -->
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <!-- Modal Tạo Phòng / Tham Gia Phòng -->
+  <div
+    id="room-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="room-modal-title"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md"
+  >
+    <div class="glass-card w-full max-w-lg rounded-3xl p-5 sm:p-6 border border-amber-300/35 relative">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-medium text-amber-300 mb-1">
+            <span>🏠</span>
+            <span>Không Gian Cây Thông Riêng & Chung</span>
+          </span>
+          <h2 id="room-modal-title" class="font-display text-xl sm:text-2xl font-bold text-amber-50">
+            Quản Lý & Chuyển Phòng
+          </h2>
+        </div>
+        <button
+          id="close-room-modal-btn"
+          type="button"
+          aria-label="Đóng cửa sổ phòng"
+          class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-amber-100 flex items-center justify-center transition cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Khối 1: Tạo phòng mới -->
+      <form id="create-room-form" class="p-4 rounded-2xl bg-slate-950/60 border border-amber-300/25 mb-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-semibold text-amber-200">✨ Tạo phòng mới</h3>
+          <span class="text-[11px] text-slate-400">Tự động sinh mã 6 ký tự</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="new-room-name" class="block text-xs text-slate-300 mb-1">Tên phòng *</label>
+            <input
+              id="new-room-name"
+              type="text"
+              maxlength="40"
+              placeholder="VD: Hội Overthinking K65"
+              class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-amber-200/25 focus:border-amber-300 text-xs sm:text-sm text-amber-50 placeholder-slate-400 outline-none"
+            />
+          </div>
+          <div>
+            <label for="new-room-code" class="block text-xs text-slate-300 mb-1">Mã phòng (tùy chọn)</label>
+            <input
+              id="new-room-code"
+              type="text"
+              maxlength="16"
+              placeholder="Để trống để tự tạo"
+              class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-amber-200/25 focus:border-amber-300 text-xs sm:text-sm text-amber-50 placeholder-slate-400 uppercase outline-none"
+            />
+          </div>
+        </div>
+        <button
+          id="create-room-submit-btn"
+          type="submit"
+          class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 transition cursor-pointer"
+        >
+          🎄 Tạo Phòng & Vào Cây Thông Mới
+        </button>
+      </form>
+
+      <!-- Khối 2: Tham gia phòng bằng mã -->
+      <form id="join-room-form" class="p-4 rounded-2xl bg-slate-950/60 border border-white/15 mb-4 space-y-2.5">
+        <h3 class="text-sm font-semibold text-amber-100">🔑 Vào phòng bằng mã</h3>
+        <div class="flex gap-2">
+          <input
+            id="join-room-code-input"
+            type="text"
+            maxlength="24"
+            placeholder="Nhập mã phòng (VD: NOEL26)..."
+            class="flex-1 px-3 py-2 rounded-xl bg-slate-900/90 border border-amber-200/25 focus:border-amber-300 text-xs sm:text-sm text-amber-50 placeholder-slate-400 uppercase outline-none"
+          />
+          <button
+            type="submit"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer shrink-0"
+          >
+            Vào phòng
+          </button>
+        </div>
+      </form>
+
+      <!-- Khối 3: Danh sách phòng đã ghé thăm gần đây -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-medium text-slate-300">Phòng gần đây của bạn</span>
+          <button
+            id="back-to-public-room-btn"
+            type="button"
+            class="text-xs text-amber-300 hover:text-amber-200 underline underline-offset-2 cursor-pointer"
+          >
+            Về Sảnh Chung (PUBLIC)
+          </button>
+        </div>
+        <div id="recent-rooms-list" class="space-y-1.5 max-h-40 overflow-y-auto pr-1 custom-scroll"></div>
+      </div>
+    </div>
+  </div>
 
   <!-- Khung nội dung chính -->
   <div class="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7">
     <!-- Phần đầu trang & Công tắc hiệu ứng -->
-    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6 sm:mb-8">
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-5 sm:mb-6">
       <div>
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/30 text-amber-200 text-xs sm:text-sm font-medium mb-2">
           <span>✦</span>
-          <span>Mùa Giáng Sinh Ấm Áp &amp; Nhẹ Nhõm</span>
+          <span>Mùa Giáng Sinh Ấm Áp & Nhẹ Nhõm</span>
         </div>
         <h1 class="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-bold tracking-tight text-amber-50 leading-tight">
           Cây Thông cho người Overthinking
         </h1>
         <p class="text-slate-300 text-sm sm:text-base mt-1 max-w-2xl">
-          Gói ghém những suy nghĩ vòng vo thành một <span class="text-amber-300 font-medium">Patch nhỏ</span> và treo lên tán cây thông Noel. Chạm hoặc di chuột vào từng patch để đọc và thả lỏng một chút nhé.
+          Gói ghém những suy nghĩ vòng vo thành một <span class="text-amber-300 font-medium">Patch nhỏ</span> và treo lên tán cây thông Noel. Tạo phòng riêng cho nhóm bạn hoặc treo ở sảnh chung nhé.
         </p>
       </div>
 
@@ -309,7 +396,57 @@
       </div>
     </header>
 
-    <!-- Thông báo trạng thái nhỏ (thay thế alert/confirm) -->
+    <!-- Thanh điều hướng Phòng hiện tại & Thao tác phòng -->
+    <section
+      aria-label="Thông tin phòng hiện tại"
+      class="glass-card rounded-2xl px-4 py-3 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border border-amber-300/30"
+    >
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-amber-400/15 border border-amber-300/30 text-lg shrink-0">
+          🏠
+        </span>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs text-slate-300">Phòng hiện tại:</span>
+            <strong id="current-room-name" class="text-sm sm:text-base font-bold text-amber-100">
+              Sảnh Chung Mùa Đông
+            </strong>
+            <span
+              id="current-room-code-badge"
+              class="px-2 py-0.5 rounded-lg text-xs font-mono font-semibold bg-amber-400/20 text-amber-200 border border-amber-300/35"
+            >
+              #PUBLIC
+            </span>
+          </div>
+          <p id="current-room-desc" class="text-[11px] sm:text-xs text-slate-300/85 mt-0.5">
+            Mọi Patch bạn treo và thao tác lúc này đều nằm trong cây thông của phòng này.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button
+          id="copy-room-link-btn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/15 text-amber-100 border border-amber-200/25 transition cursor-pointer"
+          title="Sao chép đường dẫn mời bạn bè vào phòng này"
+        >
+          <span>🔗</span>
+          <span>Mời bạn bè (Copy Link)</span>
+        </button>
+
+        <button
+          id="open-room-modal-btn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-md transition cursor-pointer"
+        >
+          <span>🚪</span>
+          <span>Tạo / Đổi Phòng</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Thông báo trạng thái nhỏ -->
     <div
       id="toast-banner"
       role="status"
@@ -325,12 +462,11 @@
       <!-- Cột trái / Trung tâm: Cây thông Noel tương tác -->
       <section class="lg:col-span-7 flex flex-col items-center">
         <div class="w-full glass-card rounded-3xl p-3 sm:p-6 relative overflow-hidden">
-          <!-- Nhãn đếm số Patch & Trạng thái đồng bộ máy chủ chung -->
           <div class="flex flex-wrap items-center justify-between gap-2 px-2 sm:px-3 mb-2">
             <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-amber-200/90">
               <span class="inline-flex items-center gap-1.5">
                 <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-300 animate-pulse"></span>
-                <span>Đang treo <strong id="patch-count-badge" class="text-amber-300 font-semibold">0</strong> Patch</span>
+                <span>Phòng này có <strong id="patch-count-badge" class="text-amber-300 font-semibold">0</strong> Patch</span>
               </span>
 
               <span
@@ -348,7 +484,6 @@
             </span>
           </div>
 
-          <!-- Dải chẩn đoán ngắn gọn khi fallback cục bộ hoặc gặp lỗi kết nối -->
           <div
             id="sync-diagnostic-bar"
             class="hidden mx-2 sm:mx-3 mb-3 px-3 py-2 rounded-2xl bg-amber-950/55 border border-amber-300/25 text-[11px] sm:text-xs text-amber-100/90 flex items-start justify-between gap-2"
@@ -365,7 +500,6 @@
 
           <!-- Khu vực cây thông SVG + Các Patch treo -->
           <div id="tree-stage" class="tree-stage">
-            <!-- Cây thông Noel chi tiết với tán lá nhiều lớp, dải đèn nháy & ngôi sao đỉnh cây -->
             <svg
               id="christmas-tree-svg"
               viewBox="0 0 500 595"
@@ -374,14 +508,12 @@
               aria-label="Cây thông Noel trang trí đèn lấp lánh và ngôi sao vàng trên đỉnh"
             >
               <defs>
-                <!-- Gradient thân cây -->
                 <linearGradient id="trunkGrad" x1="0%" y1="0%" x2="100%" y2="0%">
                   <stop offset="0%" stop-color="#3a1d11" />
                   <stop offset="45%" stop-color="#693721" />
                   <stop offset="100%" stop-color="#2c150c" />
                 </linearGradient>
 
-                <!-- Gradient các tầng lá thông xanh đậm ấm áp -->
                 <linearGradient id="foliageBack" x1="0%" y1="0%" x2="0%" y2="100%">
                   <stop offset="0%" stop-color="#14533c" />
                   <stop offset="100%" stop-color="#08261b" />
@@ -393,31 +525,26 @@
                   <stop offset="100%" stop-color="#09291d" />
                 </linearGradient>
 
-                <!-- Ánh sáng vàng ấm tỏa quanh cây -->
                 <radialGradient id="treeAura" cx="50%" cy="52%" r="50%">
                   <stop offset="0%" stop-color="rgba(246, 196, 83, 0.22)" />
                   <stop offset="65%" stop-color="rgba(246, 196, 83, 0.05)" />
                   <stop offset="100%" stop-color="rgba(246, 196, 83, 0)" />
                 </radialGradient>
 
-                <!-- Gradient ngôi sao đỉnh cây -->
                 <linearGradient id="starGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                   <stop offset="0%" stop-color="#fff4be" />
                   <stop offset="50%" stop-color="#f8c64e" />
                   <stop offset="100%" stop-color="#d88d18" />
                 </linearGradient>
 
-                <!-- Gradient lớp tuyết phủ trên nền đất -->
                 <linearGradient id="snowGroundGrad" x1="0%" y1="0%" x2="0%" y2="100%">
                   <stop offset="0%" stop-color="#eef7ff" />
                   <stop offset="100%" stop-color="#b8d4ec" />
                 </linearGradient>
               </defs>
 
-              <!-- Vầng sáng ấm áp phía sau cây thông -->
               <ellipse cx="250" cy="305" rx="205" ry="230" fill="url(#treeAura)" />
 
-              <!-- Gò tuyết mùa đông bên dưới -->
               <path
                 d="M 10 558 Q 130 532 250 546 Q 375 560 490 538 L 500 595 L 0 595 Z"
                 fill="url(#snowGroundGrad)"
@@ -425,15 +552,12 @@
               />
               <ellipse cx="250" cy="548" rx="135" ry="14" fill="rgba(4, 14, 26, 0.35)" />
 
-              <!-- Chậu gỗ / thân cây -->
               <rect x="218" y="476" width="64" height="68" rx="6" fill="url(#trunkGrad)" />
-              <!-- Tuyết đọng nhẹ trên gốc cây -->
               <path
                 d="M 188 534 Q 250 524 312 534 Q 318 548 302 552 L 198 552 Q 182 548 188 534 Z"
                 fill="#f4f9ff"
               />
 
-              <!-- Hộp quà trang trí nhỏ dưới gốc cây -->
               <g transform="translate(132, 502)">
                 <rect x="0" y="10" width="42" height="36" rx="5" fill="#b91c28" stroke="#ffd880" stroke-width="1.2" />
                 <rect x="17" y="10" width="8" height="36" fill="#f6c453" />
@@ -448,18 +572,15 @@
                 <path d="M18 8 C25 1, 31 4, 26 8 Z" fill="#f6c453" />
               </g>
 
-              <!-- Lớp lá nền phía sau tạo chiều sâu -->
               <path
                 d="M 250 96 L 138 228 L 166 232 L 106 318 L 142 322 L 76 418 L 122 422 L 58 498 L 442 498 L 378 422 L 424 418 L 358 322 L 394 318 L 334 232 L 362 228 Z"
                 fill="url(#foliageBack)"
               />
 
-              <!-- Tầng lá 4 (dưới cùng) -->
               <path
                 d="M 250 326 L 84 494 Q 250 518 416 494 Z"
                 fill="url(#foliageFront)"
               />
-              <!-- Viền tuyết mảnh đọng trên tầng 4 -->
               <path
                 d="M 156 422 Q 186 435 214 420 Q 248 438 286 419 Q 318 434 344 422"
                 fill="none"
@@ -469,7 +590,6 @@
                 opacity="0.72"
               />
 
-              <!-- Tầng lá 3 -->
               <path
                 d="M 250 246 L 108 402 Q 250 424 392 402 Z"
                 fill="url(#foliageFront)"
@@ -483,7 +603,6 @@
                 opacity="0.72"
               />
 
-              <!-- Tầng lá 2 -->
               <path
                 d="M 250 172 L 134 306 Q 250 326 366 306 Z"
                 fill="url(#foliageFront)"
@@ -497,7 +616,6 @@
                 opacity="0.75"
               />
 
-              <!-- Tầng lá 1 (trên cùng) -->
               <path
                 d="M 250 104 L 164 212 Q 250 228 336 212 Z"
                 fill="url(#foliageFront)"
@@ -511,7 +629,6 @@
                 opacity="0.78"
               />
 
-              <!-- Dây đèn vòng nhẹ nhàng quấn quanh cây -->
               <path
                 d="M 212 162 Q 250 182 288 164"
                 fill="none"
@@ -541,7 +658,6 @@
                 stroke-dasharray="5 9"
               />
 
-              <!-- Nhóm bóng đèn nháy lấp lánh trên cây -->
               <g id="tree-lights-group">
                 <circle class="bulb-twinkle" style="--twinkle-dur: 2.1s; --twinkle-delay: 0.1s;" cx="224" cy="168" r="4.5" fill="#ffe07d" />
                 <circle class="bulb-twinkle" style="--twinkle-dur: 2.7s; --twinkle-delay: 0.5s;" cx="252" cy="176" r="4.5" fill="#ff6b78" />
@@ -567,7 +683,6 @@
                 <circle class="bulb-twinkle" style="--twinkle-dur: 2.6s; --twinkle-delay: 1.5s;" cx="368" cy="435" r="6" fill="#ffe07d" />
               </g>
 
-              <!-- Ngôi sao lấp lánh trên đỉnh cây -->
               <g class="star-top-glow">
                 <polygon
                   points="250,42 261,66 287,69 268,87 273,113 250,100 227,113 232,87 213,69 239,66"
@@ -580,7 +695,6 @@
               </g>
             </svg>
 
-            <!-- Các Patch lời chúc thu nhỏ treo trên cây sẽ được render động tại đây -->
             <div id="tree-patches-layer" class="absolute inset-0 z-30 pointer-events-auto"></div>
           </div>
 
@@ -629,15 +743,14 @@
 
       <!-- Cột phải: Bảng tạo Patch mới & Danh sách suy nghĩ -->
       <aside id="creator-panel" class="lg:col-span-5 flex flex-col gap-6">
-        <!-- Form tạo Patch -->
         <div class="glass-card rounded-3xl p-5 sm:p-6">
           <div class="flex items-center justify-between gap-2 mb-4">
             <div>
               <h2 class="font-display text-xl sm:text-2xl font-bold text-amber-50">
-                Tạo Patch Cho Riêng Bạn
+                Tạo Patch Trong Phòng
               </h2>
               <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
-                Thả một suy nghĩ hay lời nhắn nhỏ lên cây thông để bớt nặng lòng.
+                Thả một suy nghĩ hay lời nhắn nhỏ lên cây thông của phòng hiện tại.
               </p>
             </div>
             <button
@@ -651,7 +764,6 @@
           </div>
 
           <form id="patch-form" class="space-y-4" novalidate>
-            <!-- Tên người gửi -->
             <div>
               <div class="flex items-center justify-between mb-1.5">
                 <label for="sender-input" class="block text-xs sm:text-sm font-medium text-amber-100">
@@ -675,7 +787,6 @@
               />
             </div>
 
-            <!-- Tâm trạng / Nhịp thở vỗ về -->
             <div>
               <label for="mood-select" class="block text-xs sm:text-sm font-medium text-amber-100 mb-1.5">
                 Nhịp lòng / Tâm trạng lúc này
@@ -692,11 +803,10 @@
               </select>
             </div>
 
-            <!-- Lời nhắn gửi -->
             <div>
               <div class="flex items-center justify-between mb-1.5">
                 <label for="message-input" class="block text-xs sm:text-sm font-medium text-amber-100">
-                  Điều bạn đang nghĩ / Điều bạn muốn nhắn cho nửa kia <span class="text-rose-400">*</span>
+                  Điều bạn đang nghĩ / Điều bạn muốn nhắn <span class="text-rose-400">*</span>
                 </label>
                 <span id="char-counter" class="text-xs text-slate-400">0/220</span>
               </div>
@@ -704,16 +814,15 @@
                 id="message-input"
                 name="message"
                 rows="3"
-                maxlength="1220"
+                maxlength="220"
                 placeholder="Hôm nay có lẽ em/anh/tôi muốn nói điều này....."
                 class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/60 border border-amber-200/25 focus:border-amber-300 focus:ring-2 focus:ring-amber-400/20 text-sm text-amber-50 placeholder-slate-400 outline-none transition resize-none"
               ></textarea>
             </div>
 
-            <!-- Kiểu dáng / Màu sắc Patch -->
             <div>
               <span class="block text-xs sm:text-sm font-medium text-amber-100 mb-2">
-                Màu sắc &amp; kiểu dáng Patch
+                Màu sắc & kiểu dáng Patch
               </span>
               <div id="theme-selector" class="grid grid-cols-2 gap-2.5">
                 <button
@@ -754,7 +863,6 @@
               </div>
             </div>
 
-            <!-- Biểu tượng trang trí trên Patch -->
             <div>
               <span class="block text-xs sm:text-sm font-medium text-amber-100 mb-2">
                 Biểu tượng trang trí
@@ -769,7 +877,6 @@
               </div>
             </div>
 
-            <!-- Xem trước Patch thu nhỏ trực tiếp -->
             <div class="pt-1">
               <div class="text-xs text-slate-300 mb-2">Xem trước Patch khi treo lên cây:</div>
               <div class="flex items-center justify-center py-4 px-3 rounded-2xl bg-slate-950/45 border border-dashed border-amber-300/25">
@@ -783,10 +890,8 @@
               </div>
             </div>
 
-            <!-- Thông báo lỗi biểu mẫu -->
             <p id="form-error" class="hidden text-xs sm:text-sm text-rose-300 bg-rose-950/50 border border-rose-400/30 rounded-xl px-3 py-2"></p>
 
-            <!-- Nút gửi treo Patch -->
             <button
               id="submit-patch-btn"
               type="submit"
@@ -797,12 +902,12 @@
           </form>
         </div>
 
-        <!-- Danh sách tất cả suy nghĩ, tìm kiếm & lọc theo biểu tượng -->
+        <!-- Danh sách tất cả suy nghĩ trong phòng -->
         <div class="glass-card rounded-3xl p-5 sm:p-6">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
               <h2 class="font-display text-lg sm:text-xl font-bold text-amber-50">
-                Danh Sách Patch Đang Treo
+                Danh Sách Patch Trong Phòng
               </h2>
               <p class="text-xs text-slate-300">
                 Tìm kiếm, lọc tâm trạng/biểu tượng và chạm để đọc chi tiết.
@@ -817,7 +922,6 @@
             </button>
           </div>
 
-          <!-- Ô tìm kiếm theo tên, tâm trạng hoặc nội dung -->
           <div class="relative mb-3">
             <input
               id="search-input"
@@ -837,7 +941,6 @@
             </button>
           </div>
 
-          <!-- Bộ lọc biểu tượng -->
           <div id="filter-bar" class="flex items-center gap-1.5 overflow-x-auto pb-2 mb-3">
             <button
               type="button"
@@ -854,16 +957,16 @@
             <button type="button" data-filter="🎁" class="filter-btn px-2.5 py-1.5 rounded-xl text-xs bg-white/10 hover:bg-white/15 text-amber-100 shrink-0 transition cursor-pointer">🎁 Quà</button>
           </div>
 
-          <!-- Danh sách các thẻ lời chúc -->
           <div id="wishes-list" class="space-y-2.5 max-h-[340px] overflow-y-auto pr-1 custom-scroll"></div>
         </div>
       </aside>
     </main>
   </div>
 
-  <!-- Module Firebase Firestore + Ứng dụng Cây Thông cho người Overthinking -->
+  <!-- Module Firebase Firestore + Ứng dụng Cây Thông & Hệ thống Phòng -->
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import { getAnalytics } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js';
     import {
       getAuth,
       signInAnonymously,
@@ -874,37 +977,39 @@
       collection,
       doc,
       addDoc,
+      setDoc,
+      getDoc,
       deleteDoc,
+      query,
+      where,
       onSnapshot,
       serverTimestamp,
     } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 
-    /**
-     * Ứng dụng Cây Thông cho người Overthinking
-     * - Kết nối Firebase project "noel-for-overtk" qua ES Module CDN
-     * - Đăng nhập ẩn danh + lắng nghe thời gian thực bộ sưu tập `overthinking_patches`
-     * - Tự động fallback sang localStorage + Patch mẫu nếu Firestore chưa sẵn sàng hoặc ngoại tuyến
-     */
     (function () {
       'use strict';
 
-      // Cấu hình Firebase cho project noel-for-overtk
+      // Cấu hình Firebase mới (noel-for-rice) với database mặc định (default)
       const FIREBASE_CONFIG = {
-        apiKey: 'AIzaSyClz4Crcpo6L-JZ57-FylPXwd8VZVVrHA4',
-        authDomain: 'noel-for-overtk.firebaseapp.com',
-        projectId: 'noel-for-overtk',
-        storageBucket: 'noel-for-overtk.firebasestorage.app',
-        messagingSenderId: '445221065359',
-        appId: '1:445221065359:web:40a2da76fcf926e77556fa',
-        measurementId: 'G-0KG7BV2380',
+        apiKey: 'AIzaSyDhJQAlRYOnseDKQV4s1z1N9eSFMf4F1iY',
+        authDomain: 'noel-for-rice.firebaseapp.com',
+        projectId: 'noel-for-rice',
+        storageBucket: 'noel-for-rice.firebasestorage.app',
+        messagingSenderId: '955017484415',
+        appId: '1:955017484415:web:f574a10a20d038c3e9874a',
+        measurementId: 'G-2BSZVXY2TG',
       };
 
-      const FIRESTORE_COLLECTION = 'overthinking_patches';
-      const FIRESTORE_DATABASE_ID = 'default';
-      const CANDIDATE_DATABASE_IDS = ['default', '(default)'];
-      let activeDatabaseId = FIRESTORE_DATABASE_ID;
-      const LOCAL_STORAGE_KEY = 'overthinking_tree_patches_fallback_v1';
-      const HIDDEN_LOCAL_IDS_KEY = 'overthinking_tree_hidden_ids_v1';
+      const FIRESTORE_DATABASE_ID = '(default)';
+      const PATCHES_COLLECTION = 'overthinking_patches';
+      const ROOMS_COLLECTION = 'overthinking_rooms';
+
+      const DEFAULT_ROOM_ID = 'PUBLIC';
+      const DEFAULT_ROOM_NAME = 'Sảnh Chung Mùa Đông';
+
+      const LOCAL_PATCHES_PREFIX = 'noel_rice_patches_room_';
+      const HIDDEN_IDS_PREFIX = 'noel_rice_hidden_room_';
+      const RECENT_ROOMS_KEY = 'noel_rice_recent_rooms_v1';
       const FIRESTORE_WRITE_TIMEOUT_MS = 10000;
 
       const THEME_LABELS = {
@@ -914,7 +1019,6 @@
         cream: 'Kem ấm áp',
       };
 
-      // Các vị trí neo (theo % chiều rộng và chiều cao của khung cây thông) nằm gọn trong tán lá
       const TREE_ANCHOR_SLOTS = [
         { x: 50, y: 28, rot: -3 },
         { x: 43, y: 34, rot: -6 },
@@ -939,10 +1043,10 @@
         { x: 78, y: 77, rot: 10 },
       ];
 
-      // Danh sách ghi chú mẫu dịu dàng cho người hay suy nghĩ nhiều trong mùa Giáng Sinh
       const SAMPLE_PATCHES = [
         {
           id: 'sample-1',
+          roomId: DEFAULT_ROOM_ID,
           sender: 'VD Tiến Dũng 1',
           mood: 'Gửi lời vỗ về',
           message: 'Ước gì noel này có ny.',
@@ -954,6 +1058,7 @@
         },
         {
           id: 'sample-2',
+          roomId: DEFAULT_ROOM_ID,
           sender: 'Tiến Dũng 2',
           mood: 'Muốn thả lỏng',
           message: 'Người đừng lặng im đến thế vì lặng im sẽ giết die con tim.',
@@ -965,6 +1070,7 @@
         },
         {
           id: 'sample-3',
+          roomId: DEFAULT_ROOM_ID,
           sender: 'Tiến Dũng 3',
           mood: 'Cần một cái ôm',
           message: 'Anti chiến tranh lạnh, đả đảo chiến tranh lạnh, no chiến tranh ko có war and no need war',
@@ -976,6 +1082,7 @@
         },
         {
           id: 'sample-4',
+          roomId: DEFAULT_ROOM_ID,
           sender: 'Ẩn danh',
           mood: 'Đang nghĩ hơi nhiều',
           message: 'Gửi một cái ôm thật khẽ cho những cái đầu hay nghĩ xa. Bạn đang làm tốt hơn bạn tự nhận nhiều lắm.',
@@ -985,31 +1092,8 @@
           createdAtMs: 4,
           slotIndex: 3,
         },
-        {
-          id: 'sample-5',
-          sender: 'TAO',
-          mood: 'Gửi lời vỗ về',
-          message: 'Hình như m còn thiếu t mấy kèo đó.',
-          theme: 'crimson',
-          icon: '🔔',
-          createdAtText: 'Vừa xong',
-          createdAtMs: 5,
-          slotIndex: 4,
-        },
-        {
-          id: 'sample-6',
-          sender: 'Tuấn Kiệt',
-          mood: 'Muốn thả lỏng',
-          message: 'Món quà nhỏ cho mùa đông này: cho phép bản thân được nghỉ ngơi mà không cần thấy áy náy.',
-          theme: 'pine',
-          icon: '🎁',
-          createdAtText: 'Vừa xong',
-          createdAtMs: 6,
-          slotIndex: 5,
-        },
       ];
 
-      // Các lời vỗ về gợi ý nhanh khi nhấn nút "Gợi ý"
       const RANDOM_SUGGESTIONS = [
         {
           sender: 'Pthy, TD, Friends',
@@ -1034,7 +1118,12 @@
         },
       ];
 
-      // Trạng thái ứng dụng
+      // Trạng thái ứng dụng & Phòng
+      let currentRoom = {
+        id: DEFAULT_ROOM_ID,
+        name: DEFAULT_ROOM_NAME,
+      };
+      let recentRooms = [];
       let remotePatches = [];
       let localPatches = [];
       let hiddenPatchIds = new Set();
@@ -1053,14 +1142,21 @@
       let dbInstance = null;
       let authInstance = null;
       let currentUserUid = '';
+      let lastBackendErrorDetail = '';
+      let lastAuthErrorDetail = '';
 
-      // Tham chiếu các phần tử DOM
+      // Tham chiếu DOM
       const patchesLayer = document.getElementById('tree-patches-layer');
       const patchCountBadge = document.getElementById('patch-count-badge');
       const wishesListEl = document.getElementById('wishes-list');
       const filterBarEl = document.getElementById('filter-bar');
       const searchInput = document.getElementById('search-input');
       const clearSearchBtn = document.getElementById('clear-search-btn');
+
+      const currentRoomNameEl = document.getElementById('current-room-name');
+      const currentRoomCodeBadge = document.getElementById('current-room-code-badge');
+      const roomModal = document.getElementById('room-modal');
+      const recentRoomsListEl = document.getElementById('recent-rooms-list');
 
       const syncStatusBadge = document.getElementById('sync-status-badge');
       const syncDot = document.getElementById('sync-dot');
@@ -1098,9 +1194,6 @@
       const lightsLabel = document.getElementById('lights-label');
       const treeLightsGroup = document.getElementById('tree-lights-group');
 
-      /**
-       * Hiển thị thông báo ngắn gọn ở góc màn hình
-       */
       function showToast(text, icon = '🎄') {
         const banner = document.getElementById('toast-banner');
         const toastText = document.getElementById('toast-text');
@@ -1118,22 +1211,224 @@
       }
 
       /**
-       * Cập nhật huy hiệu trạng thái máy chủ chung & thanh chẩn đoán khi fallback
+       * Chuẩn hóa mã phòng (in hoa, chỉ gồm chữ/số/gạch ngang)
        */
+      function normalizeRoomCode(rawCode) {
+        const cleaned = String(rawCode || '')
+          .trim()
+          .toUpperCase()
+          .replace(/[^A-Z0-9_-]/g, '');
+        return cleaned || DEFAULT_ROOM_ID;
+      }
+
+      /**
+       * Sinh mã phòng ngẫu nhiên 6 ký tự dễ đọc
+       */
+      function generateRandomRoomCode() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let code = '';
+        for (let i = 0; i < 6; i++) {
+          code += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return code;
+      }
+
+      /**
+       * Quản lý lịch sử phòng gần đây trong localStorage
+       */
+      function loadRecentRooms() {
+        try {
+          const raw = localStorage.getItem(RECENT_ROOMS_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          recentRooms = Array.isArray(parsed) ? parsed : [];
+        } catch {
+          recentRooms = [];
+        }
+        if (!recentRooms.some((r) => r.id === DEFAULT_ROOM_ID)) {
+          recentRooms.unshift({ id: DEFAULT_ROOM_ID, name: DEFAULT_ROOM_NAME });
+        }
+      }
+
+      function saveRecentRoom(roomObj) {
+        const normalizedId = normalizeRoomCode(roomObj.id);
+        const displayName = String(roomObj.name || `Phòng ${normalizedId}`).trim().slice(0, 40);
+        recentRooms = [
+          { id: normalizedId, name: displayName },
+          ...recentRooms.filter((r) => r.id !== normalizedId),
+        ].slice(0, 8);
+        try {
+          localStorage.setItem(RECENT_ROOMS_KEY, JSON.stringify(recentRooms));
+        } catch (err) {
+          console.warn('Không lưu được danh sách phòng gần đây:', err);
+        }
+      }
+
+      function renderRecentRoomsList() {
+        if (!recentRoomsListEl) return;
+        recentRoomsListEl.innerHTML = '';
+
+        recentRooms.forEach((room) => {
+          const isCurrent = room.id === currentRoom.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `w-full flex items-center justify-between px-3 py-2 rounded-xl text-left border transition cursor-pointer ${
+            isCurrent
+              ? 'bg-amber-400/20 border-amber-300/50 text-amber-100'
+              : 'bg-slate-950/50 hover:bg-slate-900/80 border-white/10 text-slate-200'
+          }`;
+
+          const left = document.createElement('div');
+          left.className = 'min-w-0 pr-2';
+          left.innerHTML = `<div class="text-xs sm:text-sm font-semibold truncate">${room.name}</div>`;
+
+          const right = document.createElement('span');
+          right.className =
+            'px-2 py-0.5 rounded-md text-[11px] font-mono bg-white/10 text-amber-200 shrink-0';
+          right.textContent = isCurrent ? `Đang ở #${room.id}` : `#${room.id}`;
+
+          btn.appendChild(left);
+          btn.appendChild(right);
+          btn.addEventListener('click', () => {
+            switchToRoom(room.id, room.name);
+            closeRoomModal();
+          });
+
+          recentRoomsListEl.appendChild(btn);
+        });
+      }
+
+      function updateRoomHeaderUI() {
+        currentRoomNameEl.textContent = currentRoom.name;
+        currentRoomCodeBadge.textContent = `#${currentRoom.id}`;
+      }
+
+      /**
+       * Chuyển sang phòng mới, cập nhật URL (?room=...), tải dữ liệu cục bộ & đăng ký Firestore của phòng đó
+       */
+      async function switchToRoom(roomIdInput, customRoomName = '') {
+        const targetId = normalizeRoomCode(roomIdInput);
+        let resolvedName = customRoomName.trim();
+
+        if (!resolvedName) {
+          const cached = recentRooms.find((r) => r.id === targetId);
+          resolvedName =
+            targetId === DEFAULT_ROOM_ID
+              ? DEFAULT_ROOM_NAME
+              : cached?.name || `Phòng #${targetId}`;
+        }
+
+        currentRoom = { id: targetId, name: resolvedName };
+        selectedPatchId = null;
+        remotePatches = [];
+
+        // Cập nhật URL query parameter để dễ chia sẻ
+        try {
+          const url = new URL(window.location.href);
+          if (targetId === DEFAULT_ROOM_ID) {
+            url.searchParams.delete('room');
+          } else {
+            url.searchParams.set('room', targetId);
+          }
+          window.history.replaceState({}, '', url.toString());
+        } catch (err) {
+          console.warn('Không cập nhật được URL:', err);
+        }
+
+        saveRecentRoom(currentRoom);
+        updateRoomHeaderUI();
+        renderRecentRoomsList();
+        resetViewFiltersForNewOrReloadedPatches();
+        loadLocalFallbackDataForCurrentRoom();
+        refreshAllViews();
+
+        // Nếu đang kết nối Firebase, kiểm tra metadata phòng trên Firestore & lắng nghe Patch của phòng
+        if (dbInstance) {
+          subscribeCurrentRoomRealtime();
+          fetchRoomMetadataFromFirestore(targetId);
+        }
+      }
+
+      /**
+       * Lấy tên phòng chính thức từ collection `overthinking_rooms` nếu đã được tạo trên Firestore
+       */
+      async function fetchRoomMetadataFromFirestore(roomId) {
+        if (!dbInstance || roomId === DEFAULT_ROOM_ID) return;
+        try {
+          const roomSnap = await getDoc(doc(dbInstance, ROOMS_COLLECTION, roomId));
+          if (roomSnap.exists()) {
+            const data = roomSnap.data() || {};
+            if (data.name && currentRoom.id === roomId) {
+              currentRoom.name = String(data.name).slice(0, 40);
+              saveRecentRoom(currentRoom);
+              updateRoomHeaderUI();
+              renderRecentRoomsList();
+            }
+          }
+        } catch (err) {
+          console.warn('Không đọc được metadata phòng:', err);
+        }
+      }
+
+      /**
+       * Tạo phòng mới trên Firestore và tự động chuyển vào phòng đó
+       */
+      async function handleCreateNewRoom(roomNameInput, customCodeInput) {
+        const cleanName = String(roomNameInput || '').trim().slice(0, 40);
+        if (!cleanName) {
+          showToast('Vui lòng nhập tên phòng trước khi tạo.', '⚠️');
+          return;
+        }
+
+        const roomCode = customCodeInput
+          ? normalizeRoomCode(customCodeInput)
+          : generateRandomRoomCode();
+
+        if (dbInstance && navigator.onLine) {
+          try {
+            const uid = await ensureAnonymousUid().catch(() => '');
+            await setDoc(
+              doc(dbInstance, ROOMS_COLLECTION, roomCode),
+              {
+                code: roomCode,
+                name: cleanName,
+                createdBy: uid || 'anonymous',
+                createdAt: serverTimestamp(),
+              },
+              { merge: true }
+            );
+          } catch (err) {
+            console.warn('Lưu thông tin phòng lên Firestore gặp lỗi, vẫn mở phòng cục bộ:', err);
+          }
+        }
+
+        await switchToRoom(roomCode, cleanName);
+        closeRoomModal();
+        showToast(`Đã tạo và vào phòng "${cleanName}" (#${roomCode})!`, '🏠');
+      }
+
+      function openRoomModal() {
+        renderRecentRoomsList();
+        roomModal.classList.remove('hidden');
+      }
+
+      function closeRoomModal() {
+        roomModal.classList.add('hidden');
+      }
+
       function setSyncStatus(mode, detailMessageText = '') {
         if (mode === 'online') {
           isOnlineShared = true;
           syncStatusBadge.className =
             'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/20 text-emerald-200 border border-emerald-400/40';
           syncDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
-          syncStatusText.textContent = 'Máy chủ chung trực tuyến';
+          syncStatusText.textContent = 'Đồng bộ trực tuyến (default)';
           syncDiagnosticBar.classList.add('hidden');
         } else if (mode === 'connecting') {
           isOnlineShared = false;
           syncStatusBadge.className =
             'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-400/15 text-amber-200 border border-amber-300/30';
           syncDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-300 animate-ping';
-          syncStatusText.textContent = 'Đang kết nối máy chủ chung...';
+          syncStatusText.textContent = 'Đang kết nối Firebase...';
         } else {
           isOnlineShared = false;
           syncStatusBadge.className =
@@ -1143,16 +1438,24 @@
           syncDiagnosticBar.classList.remove('hidden');
           syncDiagnosticText.textContent =
             detailMessageText ||
-            'Đang lưu tạm trên trình duyệt (localStorage) kèm Patch mẫu. Kiểm tra Firestore Rules hoặc mạng rồi bấm Thử lại để đồng bộ máy chủ chung.';
+            'Đang lưu tạm trên trình duyệt (localStorage). Kiểm tra Firestore Rules hoặc mạng rồi bấm Thử lại.';
         }
       }
 
-      /**
-       * Đọc dữ liệu cục bộ & danh sách id đã ẩn trên thiết bị hiện tại
-       */
-      function loadLocalFallbackData() {
+      function getLocalStorageKeyForRoom(roomId) {
+        return `${LOCAL_PATCHES_PREFIX}${roomId}`;
+      }
+
+      function getHiddenStorageKeyForRoom(roomId) {
+        return `${HIDDEN_IDS_PREFIX}${roomId}`;
+      }
+
+      function loadLocalFallbackDataForCurrentRoom() {
+        const roomId = currentRoom.id;
+        hiddenPatchIds = new Set();
+
         try {
-          const rawHidden = localStorage.getItem(HIDDEN_LOCAL_IDS_KEY);
+          const rawHidden = localStorage.getItem(getHiddenStorageKeyForRoom(roomId));
           if (rawHidden) {
             const arr = JSON.parse(rawHidden);
             if (Array.isArray(arr)) hiddenPatchIds = new Set(arr.map(String));
@@ -1162,9 +1465,11 @@
         }
 
         try {
-          const rawLocal = localStorage.getItem(LOCAL_STORAGE_KEY);
+          const rawLocal = localStorage.getItem(getLocalStorageKeyForRoom(roomId));
           if (!rawLocal) {
-            localPatches = SAMPLE_PATCHES.map((item) => ({ ...item }));
+            // Chỉ nạp Patch mẫu sẵn ở Sảnh Chung PUBLIC; phòng mới tạo sẽ bắt đầu với cây thông trống sạch
+            localPatches =
+              roomId === DEFAULT_ROOM_ID ? SAMPLE_PATCHES.map((item) => ({ ...item })) : [];
             saveLocalPatches();
             return;
           }
@@ -1172,6 +1477,7 @@
           if (Array.isArray(parsed)) {
             localPatches = parsed.map((item, idx) => ({
               id: String(item.id || `local-${Date.now()}-${idx}`),
+              roomId,
               sender: String(item.sender || 'Ẩn danh').slice(0, 32),
               mood: String(item.mood || 'Gửi lời vỗ về').slice(0, 40),
               message: String(item.message || '').slice(0, 220),
@@ -1183,17 +1489,17 @@
               isLocalOnly: true,
             }));
           } else {
-            localPatches = SAMPLE_PATCHES.map((item) => ({ ...item }));
+            localPatches = [];
           }
         } catch (err) {
           console.error('Lỗi đọc localStorage:', err);
-          localPatches = SAMPLE_PATCHES.map((item) => ({ ...item }));
+          localPatches = [];
         }
       }
 
       function saveLocalPatches() {
         try {
-          localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(localPatches));
+          localStorage.setItem(getLocalStorageKeyForRoom(currentRoom.id), JSON.stringify(localPatches));
         } catch (err) {
           console.error('Lỗi lưu localStorage:', err);
         }
@@ -1201,15 +1507,12 @@
 
       function saveHiddenPatchIds() {
         try {
-          localStorage.setItem(HIDDEN_LOCAL_IDS_KEY, JSON.stringify([...hiddenPatchIds]));
+          localStorage.setItem(getHiddenStorageKeyForRoom(currentRoom.id), JSON.stringify([...hiddenPatchIds]));
         } catch (err) {
           console.warn('Không lưu được danh sách patch đã ẩn:', err);
         }
       }
 
-      /**
-       * Chuyển đổi Firestore Timestamp / Date / số thành mili-giây để sắp xếp ổn định
-       */
       function extractCreatedAtMs(createdAtField, fallbackMs = 0) {
         if (!createdAtField) return fallbackMs;
         try {
@@ -1229,9 +1532,6 @@
         }
       }
 
-      /**
-       * Định dạng thời gian tạo từ Firestore Timestamp hoặc chuỗi có sẵn
-       */
       function formatCreatedAt(createdAtField, fallbackText) {
         if (fallbackText) return fallbackText;
         if (!createdAtField) return 'Vừa treo lên cây';
@@ -1249,16 +1549,8 @@
         }
       }
 
-      /**
-       * Hợp nhất danh sách Patch (ưu tiên dữ liệu trực tuyến từ Firestore khi có)
-       */
       function recomputeMergedPatches() {
-        const sourceList = isOnlineShared
-          ? remotePatches
-          : localPatches.length > 0
-            ? localPatches
-            : SAMPLE_PATCHES;
-
+        const sourceList = isOnlineShared ? remotePatches : localPatches;
         patches = sourceList.filter((p) => !hiddenPatchIds.has(String(p.id)));
 
         if (selectedPatchId && !patches.some((p) => p.id === selectedPatchId)) {
@@ -1268,9 +1560,6 @@
         }
       }
 
-      /**
-       * Kiểm tra xem Patch có khớp với bộ lọc biểu tượng và từ khóa tìm kiếm không
-       */
       function matchesFilterAndSearch(patch) {
         if (activeFilter !== 'ALL' && patch.icon !== activeFilter) {
           return false;
@@ -1282,9 +1571,6 @@
         return haystack.includes(q);
       }
 
-      /**
-       * Tìm vị trí treo phù hợp trên cây thông sao cho ít chồng chéo nhất
-       */
       function pickBestSlotIndex() {
         const usedCounts = new Array(TREE_ANCHOR_SLOTS.length).fill(0);
         patches.forEach((p) => {
@@ -1306,9 +1592,6 @@
         return candidates[Math.floor(Math.random() * candidates.length)];
       }
 
-      /**
-       * Tính tọa độ (x%, y%) và độ nghiêng cho từng Patch trên cây thông
-       */
       function getPatchCoords(patch, index) {
         const slotIdx =
           typeof patch.slotIndex === 'number' && patch.slotIndex >= 0 && patch.slotIndex < TREE_ANCHOR_SLOTS.length
@@ -1332,9 +1615,6 @@
         };
       }
 
-      /**
-       * Render các Patch thu nhỏ lên cây thông
-       */
       function renderTreePatches() {
         patchesLayer.innerHTML = '';
         patchCountBadge.textContent = String(patches.length);
@@ -1377,27 +1657,21 @@
         });
       }
 
-      /**
-       * Kiểm tra Patch có thuộc quyền sở hữu của người dùng hiện tại không
-       */
       function isOwnPatch(patch) {
         if (!patch) return false;
         if (patch.isLocalOnly) return true;
         return Boolean(currentUserUid && patch.authorUid && patch.authorUid === currentUserUid);
       }
 
-      /**
-       * Cập nhật thẻ xem chi tiết Patch đang chọn
-       */
       function updateDetailCard() {
         const patch = patches.find((p) => p.id === selectedPatchId) || patches[patches.length - 1] || null;
 
         if (!patch) {
           detailIconBox.textContent = '🎄';
-          detailThemeBadge.textContent = 'Trống';
+          detailThemeBadge.textContent = `Phòng #${currentRoom.id}`;
           detailMoodBadge.textContent = 'Dịu dàng';
-          detailSender.textContent = 'Cây thông đang chờ lời nhắn đầu tiên';
-          detailMessage.textContent = 'Hãy điền biểu mẫu bên cạnh để treo Patch đầu tiên lên cây thông nhé!';
+          detailSender.textContent = 'Cây thông phòng này đang chờ Patch đầu tiên';
+          detailMessage.textContent = 'Hãy điền biểu mẫu bên cạnh để treo lời nhắn đầu tiên lên cây thông nhé!';
           detailTime.textContent = '';
           detailDeleteBtn.classList.add('hidden');
           return;
@@ -1412,29 +1686,22 @@
         detailMoodBadge.textContent = patch.mood || 'Gửi lời vỗ về';
         detailSender.textContent = owned ? `${patch.sender} (Của bạn)` : patch.sender;
         detailMessage.textContent = `“${patch.message}”`;
-        detailTime.textContent = `${patch.createdAtText || 'Mùa Giáng Sinh'} • ${
-          isOnlineShared && !patch.isLocalOnly ? 'Máy chủ chung' : 'Lưu cục bộ'
-        }`;
+        detailTime.textContent = `${patch.createdAtText || 'Mùa Giáng Sinh'} • Phòng #${currentRoom.id}`;
 
         detailDeleteBtn.classList.remove('hidden');
         if (isServerOwned) {
           detailDeleteBtn.textContent = 'Xóa Patch của bạn';
-          detailDeleteBtn.title = 'Xóa vĩnh viễn Patch này khỏi cây thông chung';
+          detailDeleteBtn.title = 'Xóa vĩnh viễn Patch này khỏi cây thông phòng';
           detailDeleteBtn.className =
             'px-2.5 py-1.5 rounded-xl text-xs font-medium bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-400/40 transition cursor-pointer shrink-0';
         } else {
           detailDeleteBtn.textContent = patch.isLocalOnly ? 'Gỡ patch' : 'Ẩn bớt';
-          detailDeleteBtn.title = patch.isLocalOnly
-            ? 'Gỡ patch cục bộ này'
-            : 'Ẩn patch của người khác khỏi góc nhìn trên trình duyệt của bạn';
+          detailDeleteBtn.title = 'Ẩn patch này khỏi góc nhìn trên trình duyệt của bạn';
           detailDeleteBtn.className =
             'px-2.5 py-1.5 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/15 text-slate-200 border border-white/15 transition cursor-pointer shrink-0';
         }
       }
 
-      /**
-       * Chọn một Patch để hiển thị chi tiết và làm nổi bật
-       */
       function selectPatch(patchId, scrollOnMobile = false) {
         selectedPatchId = patchId;
         updateDetailCard();
@@ -1455,9 +1722,6 @@
         }
       }
 
-      /**
-       * Render danh sách lời chúc theo bộ lọc biểu tượng & từ khóa tìm kiếm
-       */
       function renderWishesList() {
         const filtered = [...patches].reverse().filter(matchesFilterAndSearch);
         wishesListEl.innerHTML = '';
@@ -1468,9 +1732,9 @@
           if (searchQuery.trim()) {
             emptyEl.textContent = `Không tìm thấy Patch nào khớp với "${searchQuery.trim()}".`;
           } else if (activeFilter !== 'ALL') {
-            emptyEl.textContent = `Chưa có Patch nào dùng biểu tượng ${activeFilter}.`;
+            emptyEl.textContent = `Chưa có Patch nào dùng biểu tượng ${activeFilter} trong phòng này.`;
           } else {
-            emptyEl.textContent = 'Chưa có Patch nào trên cây thông. Hãy tạo Patch đầu tiên nhé!';
+            emptyEl.textContent = `Phòng #${currentRoom.id} chưa có Patch nào. Hãy là người đầu tiên treo lên cây nhé!`;
           }
           wishesListEl.appendChild(emptyEl);
           return;
@@ -1530,14 +1794,12 @@
             delBtn.className =
               'opacity-85 hover:opacity-100 px-2 py-1 rounded-lg text-xs text-rose-200 hover:bg-rose-500/25 transition cursor-pointer shrink-0';
             delBtn.textContent = 'Xóa';
-            delBtn.title = 'Xóa vĩnh viễn Patch của bạn khỏi cây thông';
-            delBtn.setAttribute('aria-label', `Xóa patch của ${patch.sender}`);
+            delBtn.title = 'Xóa vĩnh viễn Patch của bạn khỏi phòng';
           } else {
             delBtn.className =
               'opacity-70 hover:opacity-100 px-2 py-1 rounded-lg text-xs text-slate-300 hover:bg-white/10 transition cursor-pointer shrink-0';
             delBtn.textContent = patch.isLocalOnly ? 'Gỡ' : 'Ẩn';
             delBtn.title = 'Ẩn patch này khỏi trình duyệt của bạn';
-            delBtn.setAttribute('aria-label', `Ẩn patch của ${patch.sender}`);
           }
           delBtn.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -1557,9 +1819,6 @@
         });
       }
 
-      /**
-       * Ẩn patch khỏi góc nhìn trên trình duyệt hiện tại (không xóa dữ liệu chung của người khác)
-       */
       function hidePatchLocally(patchId) {
         const target = patches.find((p) => p.id === patchId);
         if (!target) return;
@@ -1585,65 +1844,22 @@
         );
       }
 
-      /**
-       * Xóa vĩnh viễn Patch của chính người dùng khỏi Firestore (REST API + SDK fallback)
-       */
-      async function deletePatchFromServer(patchId) {
-        const headers = await buildFirestoreRestHeaders(false);
-        const dbCandidates = [
-          activeDatabaseId,
-          ...CANDIDATE_DATABASE_IDS.filter((id) => id !== activeDatabaseId),
-        ];
-
-        let lastErr = null;
-        for (const candidateDbId of dbCandidates) {
-          const docUrl = buildFirestoreDocumentUrl(patchId, candidateDbId);
-          try {
-            const resp = await fetch(docUrl, {
-              method: 'DELETE',
-              headers,
-            });
-            if (!resp.ok) {
-              const data = await resp.json().catch(() => ({}));
-              throw new Error(extractGoogleApiErrorMessage(resp.status, data, 'REST_DELETE'));
-            }
-            activeDatabaseId = candidateDbId;
-            return true;
-          } catch (err) {
-            lastErr = err;
-          }
-        }
-
-        if (dbInstance) {
-          await deleteDoc(doc(dbInstance, FIRESTORE_COLLECTION, String(patchId)));
-          return true;
-        }
-
-        throw lastErr || new Error('DELETE_FAILED');
-      }
-
-      /**
-       * Xử lý nút Xóa / Ẩn Patch:
-       * - Nếu là Patch do chính người dùng tạo (khớp authorUid): xóa vĩnh viễn trên Firestore
-       * - Nếu là Patch của người khác hoặc dữ liệu mẫu: chỉ ẩn cục bộ trên trình duyệt hiện tại
-       */
       async function handleRemoveOrDeletePatch(patchId) {
         const target = patches.find((p) => p.id === patchId);
         if (!target) return;
 
-        if (isOwnPatch(target) && !target.isLocalOnly && isOnlineShared) {
+        if (isOwnPatch(target) && !target.isLocalOnly && isOnlineShared && dbInstance) {
           try {
-            await deletePatchFromServer(patchId);
+            await deleteDoc(doc(dbInstance, PATCHES_COLLECTION, String(patchId)));
             remotePatches = remotePatches.filter((p) => p.id !== patchId);
             if (selectedPatchId === patchId) {
               selectedPatchId = null;
             }
             refreshAllViews();
-            showToast(`Đã xóa vĩnh viễn Patch của "${target.sender}" khỏi cây thông.`, '🗑️');
+            showToast(`Đã xóa vĩnh viễn Patch của "${target.sender}" khỏi phòng.`, '🗑️');
           } catch (err) {
             console.warn('Không thể xóa Patch trên Firestore:', err);
-            setBackendErrorDetail(err);
-            showToast('Không thể xóa Patch trên máy chủ (kiểm tra kết nối hoặc Rules).', '⚠️');
+            showToast('Không thể xóa Patch trên máy chủ (kiểm tra Firestore Rules).', '⚠️');
           }
           return;
         }
@@ -1651,9 +1867,6 @@
         hidePatchLocally(patchId);
       }
 
-      /**
-       * Làm mới toàn bộ giao diện cây thông, chi tiết và danh sách
-       */
       function refreshAllViews() {
         recomputeMergedPatches();
         renderTreePatches();
@@ -1661,9 +1874,6 @@
         renderWishesList();
       }
 
-      /**
-       * Đồng bộ giao diện xem trước Patch trực tiếp khi người dùng nhập liệu
-       */
       function updateLivePreview() {
         const rawName = senderInput.value.trim();
         previewSender.textContent = rawName || 'Người gửi';
@@ -1673,9 +1883,6 @@
         charCounter.textContent = `${messageInput.value.length}/220`;
       }
 
-      /**
-       * Thiết lập chọn màu sắc, biểu tượng, lọc và tìm kiếm
-       */
       function setupSelectors() {
         const themeButtons = document.querySelectorAll('.theme-option');
         themeButtons.forEach((btn) => {
@@ -1742,9 +1949,6 @@
         });
       }
 
-      /**
-       * Gọi addDoc kèm giới hạn thời gian chờ để tránh kẹt giao diện vô hạn
-       */
       function addPatchWithTimeout(db, docPayload, timeoutMs = FIRESTORE_WRITE_TIMEOUT_MS) {
         return new Promise((resolve, reject) => {
           let settled = false;
@@ -1755,7 +1959,7 @@
             }
           }, timeoutMs);
 
-          addDoc(collection(db, FIRESTORE_COLLECTION), docPayload)
+          addDoc(collection(db, PATCHES_COLLECTION), docPayload)
             .then((docRef) => {
               if (!settled) {
                 settled = true;
@@ -1773,186 +1977,29 @@
         });
       }
 
-      let lastBackendErrorDetail = '';
-      let lastAuthErrorDetail = '';
-
-      function setBackendErrorDetail(err, fallbackText = '') {
-        const rawMsg = String(err?.message || err || fallbackText || '').trim();
-        lastBackendErrorDetail = rawMsg;
-      }
-
       function buildFriendlyBackendDiagnostic(contextLabel = '') {
         const parts = [];
         if (contextLabel) parts.push(contextLabel);
-        if (lastAuthErrorDetail) {
-          parts.push(`Auth: ${lastAuthErrorDetail}`);
-        }
-        if (lastBackendErrorDetail) {
-          parts.push(`Firestore: ${lastBackendErrorDetail}`);
-        }
-        if (
-          lastAuthErrorDetail.includes('operation-not-allowed') ||
-          lastAuthErrorDetail.includes('admin-restricted-operation')
-        ) {
-          parts.push(
-            'Hãy bật Anonymous trong Firebase Console → Authentication → Sign-in method để lưu Patch kèm authorUid.'
-          );
-        } else if (
-          lastBackendErrorDetail.includes('403') ||
-          lastBackendErrorDetail.includes('PERMISSION_DENIED') ||
-          lastAuthErrorDetail.includes('403')
-        ) {
-          parts.push(
-            'Kiểm tra Firestore Rules (đã Publish) và bật Anonymous Sign-in trong Firebase Console → Authentication.'
-          );
-        }
+        if (lastAuthErrorDetail) parts.push(`Auth: ${lastAuthErrorDetail}`);
+        if (lastBackendErrorDetail) parts.push(`Firestore: ${lastBackendErrorDetail}`);
         return parts.join(' • ');
       }
 
-      /**
-       * Đảm bảo người dùng đã có phiên đăng nhập ẩn danh để lấy authorUid hợp lệ
-       */
       async function ensureAnonymousUid() {
         if (authInstance?.currentUser?.uid) {
           currentUserUid = authInstance.currentUser.uid;
           return currentUserUid;
         }
-        if (!authInstance) {
-          throw new Error('FIREBASE_AUTH_NOT_INITIALIZED');
-        }
+        if (!authInstance) return '';
         try {
           const cred = await signInAnonymously(authInstance);
           currentUserUid = cred?.user?.uid || authInstance?.currentUser?.uid || '';
           lastAuthErrorDetail = '';
-          if (!currentUserUid) {
-            throw new Error('ANONYMOUS_UID_EMPTY');
-          }
           return currentUserUid;
         } catch (err) {
-          const codeText = err?.code ? `${err.code}` : '';
-          const msgText = err?.message ? `${err.message}` : '';
-          lastAuthErrorDetail = [codeText, msgText].filter(Boolean).join(': ');
-          throw err;
+          lastAuthErrorDetail = [err?.code, err?.message].filter(Boolean).join(': ');
+          return '';
         }
-      }
-
-      /**
-       * Xây dựng headers gọi Firestore REST API (đính kèm Bearer ID token của Anonymous Auth)
-       */
-      async function buildFirestoreRestHeaders(includeJsonContentType = false) {
-        const headers = {};
-        if (includeJsonContentType) {
-          headers['Content-Type'] = 'application/json';
-        }
-        try {
-          const currentUser = authInstance?.currentUser;
-          if (currentUser) {
-            const idToken = await currentUser.getIdToken();
-            if (idToken) {
-              headers.Authorization = `Bearer ${idToken}`;
-            }
-          }
-        } catch (tokenErr) {
-          console.warn('Không lấy được ID token, dùng truy cập API key dự phòng:', tokenErr);
-        }
-        return headers;
-      }
-
-      function extractGoogleApiErrorMessage(respStatus, data, prefix = 'REST') {
-        const apiMsg = data?.error?.message || `HTTP ${respStatus}`;
-        const apiStatus = data?.error?.status || `HTTP_${respStatus}`;
-        const detailReason = Array.isArray(data?.error?.details)
-          ? data.error.details.map((d) => d?.reason).filter(Boolean).join(', ')
-          : '';
-        const reasonSuffix = detailReason ? ` [${detailReason}]` : '';
-        return `${prefix}_${apiStatus}${reasonSuffix} (db=${activeDatabaseId}): ${apiMsg}`;
-      }
-
-      function buildFirestoreCollectionUrl(queryParams = {}, dbId = activeDatabaseId) {
-        const url = new URL(
-          `https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/${dbId}/documents/${FIRESTORE_COLLECTION}`
-        );
-        url.searchParams.set('key', FIREBASE_CONFIG.apiKey);
-        Object.entries(queryParams).forEach(([k, v]) => {
-          if (v !== undefined && v !== null && v !== '') {
-            url.searchParams.set(k, String(v));
-          }
-        });
-        return url.toString();
-      }
-
-      function buildFirestoreDocumentUrl(docId, dbId = activeDatabaseId) {
-        const url = new URL(
-          `https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/${dbId}/documents/${FIRESTORE_COLLECTION}/${encodeURIComponent(docId)}`
-        );
-        url.searchParams.set('key', FIREBASE_CONFIG.apiKey);
-        return url.toString();
-      }
-
-      function formatPermissionHint(err) {
-        setBackendErrorDetail(err);
-        const msg = String(err?.message || err || '');
-        if (msg.includes('403') || msg.includes('PERMISSION_DENIED')) {
-          return buildFriendlyBackendDiagnostic('Bị từ chối quyền truy cập Firestore (403)');
-        }
-        return buildFriendlyBackendDiagnostic('Đang dùng bộ nhớ trình duyệt dự phòng');
-      }
-
-      /**
-       * Ghi trực tiếp qua Firestore REST API kèm authorUid của người tạo
-       */
-      async function createPatchViaRestApi(payload, authorUid) {
-        const headers = await buildFirestoreRestHeaders(true);
-        const fields = {
-          sender: { stringValue: payload.sender },
-          name: { stringValue: payload.sender },
-          mood: { stringValue: payload.mood },
-          message: { stringValue: payload.message },
-          theme: { stringValue: payload.theme },
-          icon: { stringValue: payload.icon },
-          slotIndex: { integerValue: String(payload.slotIndex) },
-          createdAtClient: { stringValue: payload.createdAtText },
-          createdAt: { timestampValue: new Date().toISOString() },
-          authorUid: { stringValue: authorUid },
-        };
-
-        const dbCandidates = [
-          activeDatabaseId,
-          ...CANDIDATE_DATABASE_IDS.filter((id) => id !== activeDatabaseId),
-        ];
-
-        let lastErr = null;
-        for (const candidateDbId of dbCandidates) {
-          const endpoint = buildFirestoreCollectionUrl({}, candidateDbId);
-          const controller = new AbortController();
-          const timerId = setTimeout(() => controller.abort(), FIRESTORE_WRITE_TIMEOUT_MS);
-
-          try {
-            const resp = await fetch(endpoint, {
-              method: 'POST',
-              headers,
-              body: JSON.stringify({ fields }),
-              signal: controller.signal,
-            });
-
-            const data = await resp.json().catch(() => ({}));
-            if (!resp.ok) {
-              activeDatabaseId = candidateDbId;
-              throw new Error(extractGoogleApiErrorMessage(resp.status, data, 'REST_POST'));
-            }
-
-            activeDatabaseId = candidateDbId;
-            const fullName = String(data?.name || '');
-            const docId = fullName.split('/').pop() || `rest-${Date.now()}`;
-            return { id: docId };
-          } catch (err) {
-            lastErr = err;
-          } finally {
-            clearTimeout(timerId);
-          }
-        }
-
-        throw lastErr || new Error('REST_POST_FAILED');
       }
 
       function resetViewFiltersForNewOrReloadedPatches() {
@@ -1974,6 +2021,7 @@
         const localId = `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
         const fallbackItem = {
           id: localId,
+          roomId: currentRoom.id,
           sender: payload.sender,
           mood: payload.mood,
           message: payload.message,
@@ -1994,57 +2042,39 @@
       }
 
       /**
-       * Tạo Patch mới: xác thực ẩn danh lấy authorUid, ưu tiên lưu lên Firestore (REST API rồi SDK);
-       * nếu chưa bật Anonymous Auth hoặc mất mạng thì lưu cục bộ và hiển thị ngay trên cây thông.
+       * Tạo Patch mới gắn với `roomId` của phòng hiện tại trên database `(default)`
        */
       async function createNewPatch(payload) {
-        if (navigator.onLine) {
+        if (navigator.onLine && dbInstance) {
           try {
             const authorUid = await ensureAnonymousUid();
-            try {
-              const restDoc = await createPatchViaRestApi(payload, authorUid);
-              lastBackendErrorDetail = '';
-              hiddenPatchIds.delete(String(restDoc.id));
-              saveHiddenPatchIds();
-              selectedPatchId = restDoc.id;
-              resetViewFiltersForNewOrReloadedPatches();
-              await fetchPatchesViaRestApi(true).catch(() => {});
-              setSyncStatus('online');
-              showToast(`Đã treo Patch của "${payload.sender}" lên máy chủ chung!`, payload.icon);
-              return;
-            } catch (restErr) {
-              console.warn('Ghi qua Firestore REST API gặp lỗi, thử dự phòng qua SDK:', restErr);
-              setBackendErrorDetail(restErr);
-              if (dbInstance) {
-                const docFields = {
-                  sender: payload.sender,
-                  name: payload.sender,
-                  mood: payload.mood,
-                  message: payload.message,
-                  theme: payload.theme,
-                  icon: payload.icon,
-                  slotIndex: payload.slotIndex,
-                  createdAt: serverTimestamp(),
-                  createdAtClient: payload.createdAtText,
-                  authorUid,
-                };
-                const docRef = await addPatchWithTimeout(dbInstance, docFields, 5000);
-                lastBackendErrorDetail = '';
-                hiddenPatchIds.delete(String(docRef.id));
-                saveHiddenPatchIds();
-                selectedPatchId = docRef.id;
-                resetViewFiltersForNewOrReloadedPatches();
-                setSyncStatus('online');
-                fetchPatchesViaRestApi(true).catch(() => {});
-                showToast(`Đã treo Patch của "${payload.sender}" lên máy chủ chung!`, payload.icon);
-                return;
-              }
-            }
-          } catch (writeOrAuthErr) {
-            console.warn('Không thể ghi lên Firestore, chuyển sang chế độ cục bộ:', writeOrAuthErr);
-            if (!lastAuthErrorDetail) {
-              setBackendErrorDetail(writeOrAuthErr);
-            }
+            const docFields = {
+              roomId: currentRoom.id,
+              roomName: currentRoom.name,
+              sender: payload.sender,
+              name: payload.sender,
+              mood: payload.mood,
+              message: payload.message,
+              theme: payload.theme,
+              icon: payload.icon,
+              slotIndex: payload.slotIndex,
+              createdAt: serverTimestamp(),
+              createdAtClient: payload.createdAtText,
+              authorUid: authorUid || 'anonymous',
+            };
+
+            const docRef = await addPatchWithTimeout(dbInstance, docFields, FIRESTORE_WRITE_TIMEOUT_MS);
+            lastBackendErrorDetail = '';
+            hiddenPatchIds.delete(String(docRef.id));
+            saveHiddenPatchIds();
+            selectedPatchId = docRef.id;
+            resetViewFiltersForNewOrReloadedPatches();
+            setSyncStatus('online');
+            showToast(`Đã treo Patch của "${payload.sender}" vào phòng #${currentRoom.id}!`, payload.icon);
+            return;
+          } catch (writeErr) {
+            console.warn('Không thể ghi lên Firestore, chuyển sang chế độ cục bộ:', writeErr);
+            lastBackendErrorDetail = String(writeErr?.message || writeErr);
           }
         }
 
@@ -2055,12 +2085,66 @@
             ? buildFriendlyBackendDiagnostic('Patch đã hiện trên cây thông (chế độ cục bộ)')
             : 'Mất kết nối mạng — Patch đã hiện trên cây thông ở chế độ cục bộ.'
         );
-        showToast(`Đã treo Patch của "${payload.sender}" (hiển thị cục bộ trên cây thông).`, payload.icon);
+        showToast(`Đã treo Patch của "${payload.sender}" (lưu cục bộ trong phòng).`, payload.icon);
       }
 
-      /**
-       * Xử lý sự kiện form tạo Patch và các nút điều khiển
-       */
+      function setupRoomEvents() {
+        document.getElementById('open-room-modal-btn')?.addEventListener('click', openRoomModal);
+        document.getElementById('close-room-modal-btn')?.addEventListener('click', closeRoomModal);
+
+        roomModal?.addEventListener('click', (e) => {
+          if (e.target === roomModal) closeRoomModal();
+        });
+
+        document.getElementById('back-to-public-room-btn')?.addEventListener('click', () => {
+          switchToRoom(DEFAULT_ROOM_ID, DEFAULT_ROOM_NAME);
+          closeRoomModal();
+          showToast('Đã quay về Sảnh Chung Mùa Đông (#PUBLIC).', '🎄');
+        });
+
+        document.getElementById('create-room-form')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const nameInput = document.getElementById('new-room-name');
+          const codeInput = document.getElementById('new-room-code');
+          await handleCreateNewRoom(nameInput.value, codeInput.value);
+          nameInput.value = '';
+          codeInput.value = '';
+        });
+
+        document.getElementById('join-room-form')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const codeInput = document.getElementById('join-room-code-input');
+          const rawCode = codeInput.value.trim();
+          if (!rawCode) {
+            showToast('Vui lòng nhập mã phòng muốn tham gia.', '⚠️');
+            codeInput.focus();
+            return;
+          }
+          const normalized = normalizeRoomCode(rawCode);
+          await switchToRoom(normalized);
+          codeInput.value = '';
+          closeRoomModal();
+          showToast(`Đã tham gia phòng #${normalized}!`, '🚪');
+        });
+
+        document.getElementById('copy-room-link-btn')?.addEventListener('click', async () => {
+          const shareUrl = new URL(window.location.href);
+          if (currentRoom.id === DEFAULT_ROOM_ID) {
+            shareUrl.searchParams.delete('room');
+          } else {
+            shareUrl.searchParams.set('room', currentRoom.id);
+          }
+          const linkText = shareUrl.toString();
+
+          try {
+            await navigator.clipboard.writeText(linkText);
+            showToast(`Đã sao chép link phòng #${currentRoom.id} để gửi cho bạn bè!`, '🔗');
+          } catch {
+            showToast(`Mã phòng hiện tại là: #${currentRoom.id}`, '🏠');
+          }
+        });
+      }
+
       function setupFormEvents() {
         senderInput.addEventListener('input', () => {
           formError.classList.add('hidden');
@@ -2164,21 +2248,18 @@
           hiddenPatchIds.clear();
           saveHiddenPatchIds();
 
-          if (!isOnlineShared) {
+          if (!isOnlineShared && currentRoom.id === DEFAULT_ROOM_ID) {
             const existingIds = new Set(localPatches.map((p) => p.id));
             SAMPLE_PATCHES.forEach((sample) => {
               if (!existingIds.has(sample.id)) {
                 localPatches.unshift({ ...sample });
               }
             });
-            if (localPatches.length === 0) {
-              localPatches = SAMPLE_PATCHES.map((item) => ({ ...item }));
-            }
             saveLocalPatches();
           }
 
           refreshAllViews();
-          showToast('Đã hiển thị lại đầy đủ các Patch mẫu!', '🎄');
+          showToast('Đã hiển thị lại các Patch đã ẩn trong phòng!', '🎄');
         });
 
         document.getElementById('open-create-mobile-btn')?.addEventListener('click', () => {
@@ -2191,9 +2272,6 @@
         });
       }
 
-      /**
-       * Thiết lập công tắc bật/tắt tuyết rơi và đèn nháy
-       */
       function setupEffectToggles() {
         toggleSnowBtn.addEventListener('click', () => {
           snowEnabled = !snowEnabled;
@@ -2212,9 +2290,6 @@
         });
       }
 
-      /**
-       * Hiệu ứng tuyết rơi nhẹ nhàng trên Canvas, tự động co giãn theo kích thước màn hình
-       */
       function initSnowfall() {
         const ctx = snowCanvas.getContext('2d');
         if (!ctx) return;
@@ -2280,270 +2355,129 @@
       }
 
       /**
-       * Kết nối Firebase Auth (Anonymous) & Firestore Realtime (onSnapshot) + REST API
+       * Lắng nghe dữ liệu thời gian thực của phòng hiện tại từ database `(default)`
        */
-      const REST_POLL_INTERVAL_MS = 5000;
-      let restPollTimerId = null;
-
-      function parseFirestoreFieldValue(fieldObj) {
-        if (!fieldObj || typeof fieldObj !== 'object') return undefined;
-        if ('stringValue' in fieldObj) return fieldObj.stringValue;
-        if ('integerValue' in fieldObj) return Number(fieldObj.integerValue);
-        if ('doubleValue' in fieldObj) return Number(fieldObj.doubleValue);
-        if ('booleanValue' in fieldObj) return Boolean(fieldObj.booleanValue);
-        if ('timestampValue' in fieldObj) return fieldObj.timestampValue;
-        return undefined;
-      }
-
-      function mapFirestoreFieldsToPatch(docId, rawFields, idx) {
-        const fields = rawFields || {};
-        const safeTheme = THEME_LABELS[parseFirestoreFieldValue(fields.theme)]
-          ? parseFirestoreFieldValue(fields.theme)
-          : 'crimson';
-        const rawSlot = parseFirestoreFieldValue(fields.slotIndex);
-        const slot =
-          typeof rawSlot === 'number' && Number.isFinite(rawSlot) && rawSlot >= 0 && rawSlot < TREE_ANCHOR_SLOTS.length
-            ? rawSlot
-            : idx % TREE_ANCHOR_SLOTS.length;
-
-        const senderVal = parseFirestoreFieldValue(fields.sender) ?? parseFirestoreFieldValue(fields.name) ?? 'Ẩn danh';
-        const moodVal = parseFirestoreFieldValue(fields.mood) ?? 'Gửi lời vỗ về';
-        const messageVal = parseFirestoreFieldValue(fields.message) ?? '';
-        const iconVal = parseFirestoreFieldValue(fields.icon) ?? '⭐';
-        const createdAtClientVal = parseFirestoreFieldValue(fields.createdAtClient);
-        const createdAtVal = parseFirestoreFieldValue(fields.createdAt);
-        const authorUidVal = parseFirestoreFieldValue(fields.authorUid);
-
-        return {
-          id: String(docId),
-          sender: String(senderVal).slice(0, 32),
-          mood: String(moodVal).slice(0, 40),
-          message: String(messageVal).slice(0, 220),
-          theme: safeTheme,
-          icon: String(iconVal || '⭐'),
-          createdAtText: formatCreatedAt(createdAtVal, createdAtClientVal),
-          createdAtMs: extractCreatedAtMs(createdAtVal, idx + 1),
-          slotIndex: slot,
-          authorUid: String(authorUidVal || ''),
-          isLocalOnly: false,
-        };
-      }
-
-      async function fetchPatchesFromSpecificDb(dbId, headers) {
-        const collected = [];
-        let pageToken = '';
-
-        do {
-          const endpointUrl = buildFirestoreCollectionUrl(
-            {
-              pageSize: '100',
-              pageToken,
-            },
-            dbId
-          );
-
-          const resp = await fetch(endpointUrl, {
-            method: 'GET',
-            headers,
-          });
-
-          const data = await resp.json().catch(() => ({}));
-          if (!resp.ok) {
-            activeDatabaseId = dbId;
-            throw new Error(extractGoogleApiErrorMessage(resp.status, data, 'REST_GET'));
-          }
-
-          const docs = Array.isArray(data.documents) ? data.documents : [];
-          docs.forEach((docItem) => {
-            const docId = String(docItem.name || '').split('/').pop();
-            if (!docId) return;
-            collected.push(mapFirestoreFieldsToPatch(docId, docItem.fields, collected.length));
-          });
-
-          pageToken = data.nextPageToken || '';
-        } while (pageToken);
-
-        return collected;
-      }
-
-      async function fetchPatchesViaRestApi(silent = false) {
-        if (!navigator.onLine) return false;
-
-        const headers = await buildFirestoreRestHeaders(false);
-        const dbCandidates = [
-          activeDatabaseId,
-          ...CANDIDATE_DATABASE_IDS.filter((id) => id !== activeDatabaseId),
-        ];
-
-        let lastErr = null;
-        for (const candidateDbId of dbCandidates) {
-          try {
-            const collected = await fetchPatchesFromSpecificDb(candidateDbId, headers);
-            activeDatabaseId = candidateDbId;
-            collected.sort((a, b) => a.createdAtMs - b.createdAtMs);
-            lastBackendErrorDetail = '';
-            remotePatches = collected;
-            setSyncStatus('online');
-            refreshAllViews();
-            return true;
-          } catch (err) {
-            lastErr = err;
-          }
-        }
-
-        if (!silent && lastErr) {
-          console.warn('Đồng bộ danh sách qua REST API gặp lỗi:', lastErr);
-        }
-        if (lastErr) {
-          setBackendErrorDetail(lastErr);
-        }
-        if (!isOnlineShared) {
-          setSyncStatus('local', buildFriendlyBackendDiagnostic('Đang hiển thị dữ liệu cục bộ'));
-          refreshAllViews();
-        }
-        return false;
-      }
-
-      function startRestSyncPolling() {
-        if (restPollTimerId !== null) {
-          clearInterval(restPollTimerId);
-          restPollTimerId = null;
-        }
-        restPollTimerId = setInterval(() => {
-          if (navigator.onLine) {
-            fetchPatchesViaRestApi(true);
-          }
-        }, REST_POLL_INTERVAL_MS);
-      }
-
-      function connectFirebaseRealtime() {
+      function subscribeCurrentRoomRealtime() {
         if (typeof unsubscribeFirestore === 'function') {
           unsubscribeFirestore();
           unsubscribeFirestore = null;
         }
+        if (!dbInstance) return;
 
+        setSyncStatus('connecting');
+        const targetRoomId = currentRoom.id;
+
+        // Truy vấn theo roomId để mỗi phòng có cây thông độc lập
+        const roomQuery = query(
+          collection(dbInstance, PATCHES_COLLECTION),
+          where('roomId', '==', targetRoomId)
+        );
+
+        unsubscribeFirestore = onSnapshot(
+          roomQuery,
+          (snapshot) => {
+            if (currentRoom.id !== targetRoomId) return;
+
+            const items = [];
+            let idx = 0;
+            snapshot.forEach((docSnap) => {
+              const data = docSnap.data() || {};
+              const safeTheme = THEME_LABELS[data.theme] ? data.theme : 'crimson';
+              const slot =
+                typeof data.slotIndex === 'number' && data.slotIndex >= 0 && data.slotIndex < TREE_ANCHOR_SLOTS.length
+                  ? data.slotIndex
+                  : idx % TREE_ANCHOR_SLOTS.length;
+              const resolvedSender = String(data.sender || data.name || 'Ẩn danh').slice(0, 32);
+
+              items.push({
+                id: docSnap.id,
+                roomId: targetRoomId,
+                sender: resolvedSender,
+                mood: String(data.mood || 'Gửi lời vỗ về').slice(0, 40),
+                message: String(data.message || '').slice(0, 220),
+                theme: safeTheme,
+                icon: data.icon || '⭐',
+                createdAtText: formatCreatedAt(data.createdAt, data.createdAtClient),
+                createdAtMs: extractCreatedAtMs(data.createdAt, idx + 1),
+                slotIndex: slot,
+                authorUid: String(data.authorUid || ''),
+                isLocalOnly: false,
+              });
+              idx += 1;
+            });
+
+            items.sort((a, b) => a.createdAtMs - b.createdAtMs);
+            lastBackendErrorDetail = '';
+            remotePatches = items;
+            setSyncStatus('online');
+            refreshAllViews();
+          },
+          (err) => {
+            console.warn('Lỗi lắng nghe Firestore phòng:', err);
+            lastBackendErrorDetail = String(err?.message || err);
+            setSyncStatus('local', buildFriendlyBackendDiagnostic('Không kết nối được Firestore phòng này'));
+            refreshAllViews();
+          }
+        );
+      }
+
+      /**
+       * Khởi tạo Firebase App (noel-for-rice), Analytics, Auth & Firestore `(default)`
+       */
+      function connectFirebaseRealtime() {
         lastAuthErrorDetail = '';
-        activeDatabaseId = FIRESTORE_DATABASE_ID;
         setSyncStatus('connecting');
 
         if (!navigator.onLine) {
           setSyncStatus(
             'local',
-            'Trình duyệt đang ngoại tuyến. Đang hiển thị Patch cục bộ & mẫu; khi có mạng lại bạn có thể bấm Thử lại.'
+            'Trình duyệt đang ngoại tuyến. Đang hiển thị dữ liệu cục bộ của phòng.'
           );
           refreshAllViews();
           return;
         }
 
         try {
-          const app = initializeApp(FIREBASE_CONFIG, 'noel-overtk-app');
+          const app = initializeApp(FIREBASE_CONFIG, 'noel-for-rice-app');
+          try {
+            getAnalytics(app);
+          } catch (analyticsErr) {
+            console.warn('Analytics bỏ qua trong môi trường hiện tại:', analyticsErr);
+          }
+
           authInstance = getAuth(app);
-          dbInstance = getFirestore(app, activeDatabaseId);
-
-          let hasStartedSnapshot = false;
-
-          const startRealtimeListener = () => {
-            if (hasStartedSnapshot) return;
-            hasStartedSnapshot = true;
-
-            const q = collection(dbInstance, FIRESTORE_COLLECTION);
-
-            unsubscribeFirestore = onSnapshot(
-              q,
-              (snapshot) => {
-                const items = [];
-                let idx = 0;
-                snapshot.forEach((docSnap) => {
-                  const data = docSnap.data() || {};
-                  const safeTheme = THEME_LABELS[data.theme] ? data.theme : 'crimson';
-                  const slot =
-                    typeof data.slotIndex === 'number' && data.slotIndex >= 0 && data.slotIndex < TREE_ANCHOR_SLOTS.length
-                      ? data.slotIndex
-                      : idx % TREE_ANCHOR_SLOTS.length;
-                  const resolvedSender = String(data.sender || data.name || 'Ẩn danh').slice(0, 32);
-
-                  items.push({
-                    id: docSnap.id,
-                    sender: resolvedSender,
-                    mood: String(data.mood || 'Gửi lời vỗ về').slice(0, 40),
-                    message: String(data.message || '').slice(0, 220),
-                    theme: safeTheme,
-                    icon: data.icon || '⭐',
-                    createdAtText: formatCreatedAt(data.createdAt, data.createdAtClient),
-                    createdAtMs: extractCreatedAtMs(data.createdAt, idx + 1),
-                    slotIndex: slot,
-                    authorUid: String(data.authorUid || ''),
-                    isLocalOnly: false,
-                  });
-                  idx += 1;
-                });
-
-                items.sort((a, b) => a.createdAtMs - b.createdAtMs);
-                lastBackendErrorDetail = '';
-                remotePatches = items;
-                setSyncStatus('online');
-                refreshAllViews();
-              },
-              (err) => {
-                console.warn('Kênh onSnapshot SDK gặp sự cố, vẫn duy trì đồng bộ qua REST API:', err);
-                setBackendErrorDetail(err);
-                if (authInstance?.currentUser) {
-                  fetchPatchesViaRestApi(true);
-                } else {
-                  setSyncStatus('local', buildFriendlyBackendDiagnostic('Realtime SDK tạm ngắt'));
-                  refreshAllViews();
-                }
-              }
-            );
-          };
-
-          const activateSyncForUser = async () => {
-            startRestSyncPolling();
-            await fetchPatchesViaRestApi(true);
-            dbInstance = getFirestore(app, activeDatabaseId);
-            startRealtimeListener();
-          };
+          dbInstance = getFirestore(app, FIRESTORE_DATABASE_ID);
 
           onAuthStateChanged(authInstance, (user) => {
             if (user) {
               currentUserUid = user.uid || '';
               lastAuthErrorDetail = '';
-              activateSyncForUser();
+              refreshAllViews();
             }
           });
 
-          startRestSyncPolling();
-          startRealtimeListener();
-          fetchPatchesViaRestApi(true);
+          subscribeCurrentRoomRealtime();
+          fetchRoomMetadataFromFirestore(currentRoom.id);
 
           signInAnonymously(authInstance)
             .then((cred) => {
               currentUserUid = cred?.user?.uid || authInstance?.currentUser?.uid || '';
               lastAuthErrorDetail = '';
-              activateSyncForUser();
             })
             .catch((authErr) => {
-              console.warn('Đăng nhập ẩn danh chưa bật hoặc bị chặn (bỏ qua nếu Firestore Rules mở public):', authErr);
-              const codeText = authErr?.code ? `${authErr.code}` : '';
-              const msgText = authErr?.message ? `${authErr.message}` : '';
-              lastAuthErrorDetail = [codeText, msgText].filter(Boolean).join(': ');
-              fetchPatchesViaRestApi(false).then((ok) => {
-                if (!ok && !isOnlineShared) {
-                  setSyncStatus('local', buildFriendlyBackendDiagnostic('Chế độ cục bộ'));
-                  refreshAllViews();
-                }
-              });
+              console.warn('Anonymous Auth chưa bật (vẫn hoạt động nếu Firestore Rules mở public):', authErr);
+              lastAuthErrorDetail = [authErr?.code, authErr?.message].filter(Boolean).join(': ');
             });
         } catch (initErr) {
           console.error('Lỗi khởi tạo Firebase:', initErr);
-          setBackendErrorDetail(initErr);
+          lastBackendErrorDetail = String(initErr?.message || initErr);
           setSyncStatus('local', buildFriendlyBackendDiagnostic('Không thể khởi tạo SDK Firebase'));
           refreshAllViews();
         }
       }
 
-            window.addEventListener('online', () => {
-        showToast('Đã có kết nối mạng trở lại, đang đồng bộ máy chủ chung...', '🌐');
+      window.addEventListener('online', () => {
+        showToast('Đã có mạng trở lại, đang đồng bộ phòng...', '🌐');
         connectFirebaseRealtime();
       });
 
@@ -2552,9 +2486,25 @@
         refreshAllViews();
       });
 
-      // Khởi tạo toàn bộ ứng dụng
-      loadLocalFallbackData();
+      // Khởi tạo phòng từ tham số URL (?room=...) nếu có
+      const urlParams = new URLSearchParams(window.location.search);
+      const initialRoomCode = normalizeRoomCode(urlParams.get('room') || DEFAULT_ROOM_ID);
+      loadRecentRooms();
+      const matchedRecent = recentRooms.find((r) => r.id === initialRoomCode);
+      currentRoom = {
+        id: initialRoomCode,
+        name:
+          initialRoomCode === DEFAULT_ROOM_ID
+            ? DEFAULT_ROOM_NAME
+            : matchedRecent?.name || `Phòng #${initialRoomCode}`,
+      };
+      saveRecentRoom(currentRoom);
+      updateRoomHeaderUI();
+
+      // Khởi chạy toàn bộ ứng dụng
+      loadLocalFallbackDataForCurrentRoom();
       recomputeMergedPatches();
+      setupRoomEvents();
       setupSelectors();
       setupFormEvents();
       setupEffectToggles();
@@ -2568,4 +2518,3 @@
   </script>
 </body>
 </html>
-#
