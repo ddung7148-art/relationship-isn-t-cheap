@@ -443,6 +443,16 @@
           <span>🚪</span>
           <span>Tạo / Đổi Phòng</span>
         </button>
+
+        <button
+          id="delete-current-room-btn"
+          type="button"
+          class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-400/35 transition cursor-pointer"
+          title="Xóa phòng hiện tại"
+        >
+          <span>🗑️</span>
+          <span>Xóa phòng</span>
+        </button>
       </div>
     </section>
 
@@ -979,6 +989,7 @@
       addDoc,
       setDoc,
       getDoc,
+      getDocs,
       deleteDoc,
       query,
       where,
@@ -1269,37 +1280,111 @@
 
         recentRooms.forEach((room) => {
           const isCurrent = room.id === currentRoom.id;
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = `w-full flex items-center justify-between px-3 py-2 rounded-xl text-left border transition cursor-pointer ${
+          const row = document.createElement('div');
+          row.className = `w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl border transition ${
             isCurrent
               ? 'bg-amber-400/20 border-amber-300/50 text-amber-100'
               : 'bg-slate-950/50 hover:bg-slate-900/80 border-white/10 text-slate-200'
           }`;
 
-          const left = document.createElement('div');
-          left.className = 'min-w-0 pr-2';
-          left.innerHTML = `<div class="text-xs sm:text-sm font-semibold truncate">${room.name}</div>`;
-
-          const right = document.createElement('span');
-          right.className =
-            'px-2 py-0.5 rounded-md text-[11px] font-mono bg-white/10 text-amber-200 shrink-0';
-          right.textContent = isCurrent ? `Đang ở #${room.id}` : `#${room.id}`;
-
-          btn.appendChild(left);
-          btn.appendChild(right);
-          btn.addEventListener('click', () => {
+          const mainBtn = document.createElement('button');
+          mainBtn.type = 'button';
+          mainBtn.className = 'flex-1 flex items-center justify-between min-w-0 text-left cursor-pointer';
+          mainBtn.innerHTML = `
+            <span class="text-xs sm:text-sm font-semibold truncate pr-2">${room.name}</span>
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-mono bg-white/10 text-amber-200 shrink-0">
+              ${isCurrent ? `Đang ở #${room.id}` : `#${room.id}`}
+            </span>
+          `;
+          mainBtn.addEventListener('click', () => {
             switchToRoom(room.id, room.name);
             closeRoomModal();
           });
+          row.appendChild(mainBtn);
 
-          recentRoomsListEl.appendChild(btn);
+          if (room.id !== DEFAULT_ROOM_ID) {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.title = `Xóa phòng #${room.id}`;
+            delBtn.className =
+              'px-2 py-1 rounded-lg text-xs bg-rose-500/15 hover:bg-rose-500/35 text-rose-200 border border-rose-400/30 transition cursor-pointer shrink-0';
+            delBtn.textContent = '🗑️';
+            delBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              handleDeleteRoom(room.id, room.name);
+            });
+            row.appendChild(delBtn);
+          }
+
+          recentRoomsListEl.appendChild(row);
         });
       }
 
       function updateRoomHeaderUI() {
         currentRoomNameEl.textContent = currentRoom.name;
         currentRoomCodeBadge.textContent = `#${currentRoom.id}`;
+        const delRoomBtn = document.getElementById('delete-current-room-btn');
+        if (delRoomBtn) {
+          delRoomBtn.classList.toggle('hidden', currentRoom.id === DEFAULT_ROOM_ID);
+        }
+      }
+
+      /**
+       * Xóa phòng (xóa trên Firestore nếu có quyền + dọn localStorage + gỡ khỏi phòng gần đây)
+       */
+      async function handleDeleteRoom(roomId, roomName = '') {
+        const targetId = normalizeRoomCode(roomId);
+        if (targetId === DEFAULT_ROOM_ID) {
+          showToast('Không thể xóa Sảnh Chung (#PUBLIC).', '⚠️');
+          return;
+        }
+
+        const label = roomName ? `"${roomName}" (#${targetId})` : `#${targetId}`;
+        if (!window.confirm(`Bạn có chắc muốn xóa phòng ${label} và các Patch của bạn trong phòng này không?`)) {
+          return;
+        }
+
+        if (dbInstance && navigator.onLine) {
+          try {
+            await deleteDoc(doc(dbInstance, ROOMS_COLLECTION, targetId)).catch((err) => {
+              console.warn('Không xóa được document phòng trên Firestore:', err);
+            });
+
+            const q = query(collection(dbInstance, PATCHES_COLLECTION), where('roomId', '==', targetId));
+            const snap = await getDocs(q);
+            const deleteTasks = [];
+            snap.forEach((docSnap) => {
+              const data = docSnap.data() || {};
+              if (!data.authorUid || !currentUserUid || data.authorUid === currentUserUid) {
+                deleteTasks.push(deleteDoc(doc(dbInstance, PATCHES_COLLECTION, docSnap.id)));
+              }
+            });
+            if (deleteTasks.length > 0) {
+              await Promise.allSettled(deleteTasks);
+            }
+          } catch (err) {
+            console.warn('Lỗi khi xóa dữ liệu phòng trên Firestore:', err);
+          }
+        }
+
+        // Xóa dữ liệu cục bộ của phòng
+        try {
+          localStorage.removeItem(getLocalStorageKeyForRoom(targetId));
+          localStorage.removeItem(getHiddenStorageKeyForRoom(targetId));
+          recentRooms = recentRooms.filter((r) => r.id !== targetId);
+          localStorage.setItem(RECENT_ROOMS_KEY, JSON.stringify(recentRooms));
+        } catch (err) {
+          console.warn('Không thể dọn localStorage của phòng:', err);
+        }
+
+        if (currentRoom.id === targetId) {
+          await switchToRoom(DEFAULT_ROOM_ID, DEFAULT_ROOM_NAME);
+          closeRoomModal();
+        } else {
+          renderRecentRoomsList();
+        }
+
+        showToast(`Đã xóa phòng ${label}.`, '🗑️');
       }
 
       /**
@@ -2089,6 +2174,9 @@
       }
 
       function setupRoomEvents() {
+        document.getElementById('delete-current-room-btn')?.addEventListener('click', () => {
+          handleDeleteRoom(currentRoom.id, currentRoom.name);
+        });
         document.getElementById('open-room-modal-btn')?.addEventListener('click', openRoomModal);
         document.getElementById('close-room-modal-btn')?.addEventListener('click', closeRoomModal);
 
